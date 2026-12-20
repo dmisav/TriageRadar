@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0",
+  "triage_date": "2026-11-23",
+  "run_id": "local-run",
+  "team_id": "example-team",
+  "digest_path": "out/digest.json",
+  "generated_at": "2026-11-23T22:24:00Z",
+  "sections": [
+    {
+      "section_id": "failures",
+      "title": "Failures",
+      "ordering": 10,
+      "rows": [
+        {
+          "item_id": "dfcab89157f4de9dbeda275b8091682922f1b85ef0af1ea63aa020c59996bfbe",
+          "fingerprint": "dfcab89157f4de9dbeda275b8091682922f1b85ef0af1ea63aa020c59996bfbe",
+          "signal": {
+            "kind": "error",
+            "component": "payments-api",
+            "version": null,
+            "environment": "prod",
+            "message": "Timeout calling dependency /srv/payments/client.py:42 request 9182",
+            "count": 10,
+            "first_seen": "2026-11-20T08:00:00Z",
+            "last_seen": "2026-11-20T12:10:00Z",
+            "links": [
+              "https://example.invalid/logs/payments"
+            ],
+            "raw": {
+              "component": "payments-api",
+              "count": 7,
+              "environment": "prod",
+              "first_seen": "2026-11-20T08:00:00Z",
+              "kind": "error",
+              "last_seen": "2026-11-20T12:00:00Z",
+              "links": [
+                "https://example.invalid/logs/payments"
+              ],
+              "message": "Timeout calling dependency /srv/payments/client.py:42 request 9182"
+            }
+          },
+          "evidence": [
+            {
+              "kind": "digest",
+              "summary": "The deterministic digest reports 10 timeout signals for payments-api in prod, observed from 2026-11-20T08:00:00Z through 2026-11-20T12:10:00Z.",
+              "source": "out/digest.json",
+              "link": "https://example.invalid/logs/payments",
+              "observed_at": "2026-11-23T22:22:53.098702Z"
+            },
+            {
+              "kind": "log_fixture",
+              "summary": "The fixture contains two payments-api dependency-timeout rows totaling 10 events, including a normalized path/message variant.",
+              "source": "fixtures/log_query_rows.json",
+              "link": "https://example.invalid/logs/payments",
+              "observed_at": "2026-11-20T12:10:00Z"
+            },
+            {
+              "kind": "work_item",
+              "summary": "PAY-123 is active and titled 'Timeout calling dependency', with a description to investigate payment dependency timeouts.",
+              "source": "fixtures/azure_devops_work_items.json",
+              "link": "https://example.invalid/work-items/PAY-123",
+              "observed_at": "2026-11-23T22:22:53.098702Z"
+            },
+            {
+              "kind": "suppression",
+              "summary": "The digest marks this signal suppressed through 2099-12-31 for the documented reason 'Known dependency maintenance window', linked to PAY-123.",
+              "source": "out/digest.json",
+              "link": "https://example.invalid/work-items/PAY-123",
+              "observed_at": "2026-11-23T22:22:53.098702Z"
+            }
+          ],
+          "verdict": {
+            "value": "insufficient_evidence",
+            "rationale": "The signal is correlated with the active PAY-123 work item and the configured maintenance-window suppression. Current fixture evidence does not include a version, baseline, or post-maintenance observation, so it is not sufficient to classify this as a regression or confirm resolution."
+          },
+          "proposed_action": {
+            "kind": "recheck_tomorrow",
+            "status": "proposed",
+            "target": "payments-api",
+            "reference": "PAY-123"
+          },
+          "confidence": 0.94,
+          "status": "proposed"
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "skill_revision": "1",
+    "processor_version": "1",
+    "agent_id": "vscode-copilot",
+    "evaluation_context": "fixture"
+  }
+}

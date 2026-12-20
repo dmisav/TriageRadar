@@ -25,6 +25,20 @@ This skill supports two execution modes:
 
 Both modes use this procedure, the same references, and the same triage schema.
 
+## Contracts, evals, and deterministic gate
+
+- Investigation adapters must use strict input/output schemas, declare a
+  timeout, and identify themselves as `read` or `write`. Triage uses the
+  read-only boundary; write tools require a separate approval workflow.
+- Run replay fixtures from `evals/golden` after changing prompts, adapters, or
+  schemas. Record verdict accuracy, missing or unexpected cases, latency, and
+  cost. A regression is a failed check, not a reason to silently accept output.
+- External output is schema-validated and must meet the configured confidence
+  threshold. If it fails validation, times out, exits non-zero, or is too
+  uncertain, use the deterministic fallback: `insufficient_evidence`,
+  `recheck_tomorrow`, zero confidence, and an explicit human-review evidence
+  entry.
+
 ## Daily procedure
 
 1. Run or locate the deterministic digest.

@@ -9,11 +9,11 @@ import subprocess
 import webbrowser
 from pathlib import Path
 
-from triageradar.config import load_config, redact_secrets
+from triageradar.config import TeamConfig, load_config, redact_secrets
 from triageradar.models.digest import DigestDocument
 from triageradar.pipeline import run
+from triageradar.triage import deterministic_fallback, requires_fallback, write_html
 from triageradar.triage import load as load_triage
-from triageradar.triage import write_html
 
 
 def main() -> int:
@@ -80,7 +80,7 @@ def main() -> int:
             digest = asyncio.run(run(config, args.output_dir, args.run_id))
             if args.with_ai:
                 _run_ai_triage(
-                    args.config, args.output_dir, digest.generated_at.date().isoformat()
+                    config, args.config, args.output_dir, digest
                 )
             if args.open_report:
                 report_name = (
@@ -103,7 +103,9 @@ def main() -> int:
     return 2
 
 
-def _run_ai_triage(config_path: Path, output_dir: Path, triage_date: str) -> None:
+def _run_ai_triage(
+    config: TeamConfig, config_path: Path, output_dir: Path, digest: DigestDocument
+) -> None:
     """Invoke an explicitly configured external agent and validate its artifact."""
     command_template = os.environ.get("TRIAGERADAR_AI_COMMAND")
     if not command_template:
@@ -112,6 +114,7 @@ def _run_ai_triage(config_path: Path, output_dir: Path, triage_date: str) -> Non
             "use the triage-radar Copilot skill or configure an agent command"
         )
     digest_path = output_dir / "digest.json"
+    triage_date = digest.generated_at.date().isoformat()
     triage_path = output_dir / f"triage-{triage_date}.json"
     command = [
         argument.format(
@@ -132,10 +135,21 @@ def _run_ai_triage(config_path: Path, output_dir: Path, triage_date: str) -> Non
         ]
     )
     timeout = float(os.environ.get("TRIAGERADAR_AI_TIMEOUT_SECONDS", "900"))
-    completed = subprocess.run(command, timeout=timeout, check=False)
-    if completed.returncode != 0:
-        raise RuntimeError(f"AI triage command failed with exit code {completed.returncode}")
-    document = load_triage(triage_path)
+    try:
+        completed = subprocess.run(command, timeout=timeout, check=False)
+        if completed.returncode != 0:
+            raise RuntimeError(f"AI triage command failed with exit code {completed.returncode}")
+        document = load_triage(triage_path)
+        if requires_fallback(document, config.ai_triage.fallback_confidence_threshold):
+            raise ValueError("one or more triage rows failed the confidence gate")
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
+        if not config.ai_triage.fallback_on_schema_error:
+            raise
+        document = deterministic_fallback(
+            digest, digest_path, f"{type(exc).__name__}: {exc}"
+        )
+        triage_path.write_text(document.model_dump_json(indent=2), encoding="utf-8")
+        print(f"AI triage gated; wrote deterministic fallback: {redact_secrets(str(exc))}")
     write_html(document, output_dir / f"triage-{triage_date}.html")
 
 

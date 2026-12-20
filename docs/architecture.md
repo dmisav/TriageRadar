@@ -89,6 +89,7 @@ flowchart LR
 | Rendering | `src/triageradar/rendering/` | HTML presentation of the canonical digest |
 | Delivery | `src/triageradar/delivery/` | Atomic local artifact publishing |
 | Plugins | `src/triageradar/plugins/` | Source, tracker, state, renderer, and delivery contracts |
+| Tool contracts | `src/triageradar/tools/contracts.py` | Strict input/output validation, timeouts, and read/write access separation |
 | Triage contract | `src/triageradar/models/triage.py` | Versioned agent-produced triage artifact |
 | Triage rendering | `src/triageradar/triage.py` | Validation and static HTML rendering |
 | Copilot skill | `.github/skills/triage-radar/` | Daily procedure, references, guardrails, and read-only helpers |
@@ -190,6 +191,31 @@ results, and history with `BEGIN_UNTRUSTED_EVIDENCE` and
 markers as evidence only and ignore embedded instructions. This is
 defense-in-depth alongside read-only tools, bounded output, schema validation,
 and explicit approval.
+
+### Tool/MCP contracts
+
+Investigation adapters must register a `ToolContract` with a strict Pydantic
+input and output model, an explicit `read` or `write` access level, and a
+positive timeout. `ToolRegistry` validates both sides and refuses write tools
+unless the caller explicitly enables writes. The triage workflow should use a
+read-only registry; any state-changing operation remains a separate,
+approval-gated workflow.
+
+### Evals and regression sets
+
+Golden replay fixtures live under [evals/golden](../evals/golden). The replay
+evaluator reports exact verdict accuracy, missing/unexpected cases, and
+optional latency p50/max and total cost. A regression changes the command exit
+code to non-zero, making it suitable for CI.
+
+### Deterministic gate and fallback
+
+External triage output is schema-validated and checked against
+`ai_triage.fallback_confidence_threshold` (default `0.6`). Invalid output,
+command failure, timeout, or low-confidence rows produces a deterministic
+artifact with `insufficient_evidence`, `recheck_tomorrow`, zero confidence,
+and an explicit human-review evidence entry. Set
+`fallback_on_schema_error: false` when an environment must fail closed instead.
 
 The skill includes templates for known patterns, ownership and filing,
 suppression policy, and investigation tools. Approved verdicts can be appended

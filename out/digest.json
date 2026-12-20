@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-23T22:14:33.805752Z",
+  "generated_at": "2026-11-23T22:22:53.098702Z",
   "metadata": {
     "config_revision": "1",
     "mode": "fixture",
@@ -76,7 +76,7 @@
     "overall": "healthy",
     "source_health": [
       {
-        "duration_ms": 0,
+        "duration_ms": 1,
         "error": null,
         "signal_count": 2,
         "source_id": "example-health",
@@ -86,8 +86,8 @@
   },
   "team_id": "example-team",
   "window": {
-    "end": "2026-11-23T22:14:33.805752Z",
-    "start": "2026-11-22T22:14:33.805752Z",
+    "end": "2026-11-23T22:22:53.098702Z",
+    "start": "2026-11-22T22:22:53.098702Z",
     "time_zone": "UTC"
   }
 }

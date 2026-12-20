@@ -244,6 +244,20 @@ Both modes use the same skill guidance and triage schema. The skill:
 4. Produces a separate `triage-YYYY-MM-DD.json` artifact.
 5. Renders the artifact to HTML after validation.
 
+The external boundary is guarded by three interview-ready practices:
+
+- **Tool/MCP contracts:** adapters declare strict Pydantic input/output models,
+  read/write access, and timeouts through
+  [tool contracts](src/triageradar/tools/contracts.py). The default registry
+  refuses write tools.
+- **Evals and regression sets:** checked-in replay fixtures live under
+  [evals/golden](evals/golden). The evaluator reports verdict accuracy,
+  missing/unexpected cases, latency p50/max, and total cost.
+- **Deterministic gate:** invalid triage JSON, command failures, timeouts, or
+  rows below the configured `fallback_confidence_threshold` become a
+  deterministic `insufficient_evidence` / `recheck_tomorrow` artifact for
+  human review. Actions remain proposed.
+
 Validate or render a triage artifact with:
 
 ```bash

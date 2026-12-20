@@ -1,0 +1,14 @@
+{
+  "sections": [
+    {
+      "rows": [
+        {
+          "item_id": "error-1",
+          "verdict": {
+            "value": "known_pattern"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -37,6 +37,18 @@
           },
           "title": "Section Verdict Rules",
           "type": "object"
+        },
+        "fallback_confidence_threshold": {
+          "default": 0.6,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Fallback Confidence Threshold",
+          "type": "number"
+        },
+        "fallback_on_schema_error": {
+          "default": true,
+          "title": "Fallback On Schema Error",
+          "type": "boolean"
         }
       },
       "title": "AiTriageConfig",

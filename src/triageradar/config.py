@@ -40,6 +40,8 @@ class AiTriageConfig(BaseModel):
         ".github/skills/triage-radar/references/investigation-toolkit.md"
     )
     section_verdict_rules: dict[str, list[str]] = Field(default_factory=dict)
+    fallback_confidence_threshold: float = Field(default=0.6, ge=0, le=1)
+    fallback_on_schema_error: bool = True
 
 
 class SourceConfig(BaseModel):
